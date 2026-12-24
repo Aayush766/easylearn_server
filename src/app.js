@@ -19,6 +19,7 @@ import landingRoutes from "./routes/landingRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
 import { rateLimit } from "./middleware/rateLimit.js";
+import studentHomeRoutes from "./routes/studentHomeRoutes.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use(cookieParser());
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use("/api", healthRoutes);
 app.use("/api/landing", landingRoutes);
+app.use("/api/student-home", studentHomeRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/certificates", certificateRoutes);
 app.use("/api/auth", rateLimit({ max: 10, windowMs: 15 * 60 * 1000 }), authRoutes);
