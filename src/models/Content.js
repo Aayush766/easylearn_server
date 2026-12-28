@@ -1,4 +1,4 @@
-﻿import mongoose from "mongoose";
+import mongoose from "mongoose";
 const mediaSchema = new mongoose.Schema({ publicId: String, url: String }, { _id: false });
 const contentSchema = new mongoose.Schema({
   courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course", required: true, index: true },

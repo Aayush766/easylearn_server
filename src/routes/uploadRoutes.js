@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import crypto from "node:crypto";
 import { env } from "../config/env.js";
 import { authenticate, authorize } from "../middleware/authenticate.js";

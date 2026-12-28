@@ -1,4 +1,4 @@
-﻿import Attempt from "../models/Attempt.js";
+import Attempt from "../models/Attempt.js";
 import Assessment from "../models/Assessment.js";
 import Certificate from "../models/Certificate.js";
 import Content from "../models/Content.js";

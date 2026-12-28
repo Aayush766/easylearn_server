@@ -34,7 +34,7 @@ app.use("/api/landing", landingRoutes);
 app.use("/api/student-home", studentHomeRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/certificates", certificateRoutes);
-app.use("/api/auth", rateLimit({ max: 10, windowMs: 15 * 60 * 1000 }), authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api", rateLimit());
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api", courseRoutes);

@@ -1,4 +1,4 @@
-﻿import app from "./app.js";
+import app from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { bootstrapSuperAdmin } from "./services/bootstrapSuperAdmin.js";

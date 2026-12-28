@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { authenticate, authorize } from "../middleware/authenticate.js";
 import { getLanding, getLandingForAdmin, updateLanding } from "../controllers/landingController.js";
 const router = Router();

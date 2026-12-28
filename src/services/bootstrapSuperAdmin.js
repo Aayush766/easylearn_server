@@ -1,4 +1,4 @@
-﻿import User from "../models/User.js";
+import User from "../models/User.js";
 import { env } from "../config/env.js";
 export async function bootstrapSuperAdmin() {
   const { name, email, password } = env.superAdmin;

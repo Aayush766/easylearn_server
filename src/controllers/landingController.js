@@ -1,4 +1,4 @@
-﻿import LandingContent from "../models/LandingContent.js";
+import LandingContent from "../models/LandingContent.js";
 import AuditLog from "../models/AuditLog.js";
 import AppError from "../utils/AppError.js";
 import { ok } from "../utils/api.js";

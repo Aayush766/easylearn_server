@@ -13,7 +13,17 @@ function errorHandler(error, req, res, next) {
   if (error.code === 11000) { statusCode = 409; code = "DUPLICATE_RESOURCE"; error.message = "A record with this value already exists."; }
 
   if (statusCode >= 500) {
-    console.error(JSON.stringify({ code, method: req.method, path: req.originalUrl, timestamp: new Date().toISOString() }));
+    // Keep credentials and request payloads out of logs, but preserve the
+    // underlying error so production failures can be diagnosed.
+    console.error(JSON.stringify({
+      code,
+      method: req.method,
+      path: req.originalUrl,
+      timestamp: new Date().toISOString(),
+      errorName: error.name,
+      errorMessage: String(error.message || "Unknown error").replace(/mongodb(?:\+srv)?:\/\/[^\s"']+/gi, "[redacted database URI]"),
+      stack: String(error.stack || "").replace(/mongodb(?:\+srv)?:\/\/[^\s"']+/gi, "[redacted database URI]"),
+    }));
   }
 
   res.status(statusCode).json({
