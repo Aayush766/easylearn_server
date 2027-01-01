@@ -192,6 +192,9 @@ function safeLearnerContent(content) {
   } else if (content.type === "PDF") {
     row.readerUrl = `/api/learner/content/${content.id}/pdf`;
     if (!content.downloadable && row.file) delete row.file.url;
+  } else if (content.type === "PPT") {
+    row.readerUrl = content.file?.url || "";
+    if (!content.downloadable && row.file) delete row.file.url;
   } else if (!content.downloadable && row.file) delete row.file.url;
   return row;
 }
