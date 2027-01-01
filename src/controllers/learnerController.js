@@ -28,7 +28,7 @@ function cloudinaryPdfUrl(content) {
     if (url.protocol !== "https:" || url.hostname !== "res.cloudinary.com") return "";
     const cloudName = url.pathname.split("/").filter(Boolean)[0];
     if (env.cloudinary.cloudName && cloudName !== env.cloudinary.cloudName) return "";
-    if (!url.pathname.includes("/raw/upload/")) return "";
+    if (!/\/(?:raw|image)\/upload\//.test(url.pathname)) return "";
     return url.toString();
   } catch { return ""; }
 }
@@ -55,15 +55,20 @@ function cloudinarySignedPdfDownload(sourceUrl) {
 export async function streamPdfForLearner(req, res, next) {
   try {
     await publishDueContent();
-    const content = await Content.findOne({ _id: req.params.id, type: "PDF", status: "PUBLISHED", deletedAt: null });
+    const isLearner = req.user.role === "LEARNER";
+    const content = await Content.findOne({ _id: req.params.id, type: "PDF", ...(isLearner ? { status: "PUBLISHED" } : {}), deletedAt: null });
     if (!content) throw new AppError("PDF content was not found.", { code: "NOT_FOUND", statusCode: 404 });
-    if (content.accessLevel === "FREE") {
-      if (!await Course.exists({ _id: content.courseId, status: "PUBLISHED" })) throw new AppError("PDF content was not found.", { code: "NOT_FOUND", statusCode: 404 });
-    } else await checkEnrollmentAccess({ learnerId: req.user._id, courseId: content.courseId });
+    if (isLearner) {
+      if (content.accessLevel === "FREE") {
+        if (!await Course.exists({ _id: content.courseId, status: "PUBLISHED" })) throw new AppError("PDF content was not found.", { code: "NOT_FOUND", statusCode: 404 });
+      } else await checkEnrollmentAccess({ learnerId: req.user._id, courseId: content.courseId });
+    } else if (req.user.role === "TRAINER" && !await Course.exists({ _id: content.courseId, trainerIds: req.user._id, deletedAt: null })) {
+      throw new AppError("You can only view PDFs from courses assigned to you.", { code: "FORBIDDEN", statusCode: 403 });
+    }
     const sourceUrl = cloudinaryPdfUrl(content);
     if (!sourceUrl) throw new AppError("This PDF is not stored in a supported Cloudinary location. Ask your trainer to upload it again.", { code: "PDF_SOURCE_INVALID", statusCode: 422 });
     let upstream = await fetch(sourceUrl, { redirect: "error", signal: AbortSignal.timeout(30000) });
-    if (upstream.status === 401 || upstream.status === 403) {
+    if ((upstream.status === 401 || upstream.status === 403) && new URL(sourceUrl).pathname.includes("/raw/upload/")) {
       const signedDownloadUrl = cloudinarySignedPdfDownload(sourceUrl);
       if (signedDownloadUrl) upstream = await fetch(signedDownloadUrl, { redirect: "error", signal: AbortSignal.timeout(30000) });
     }
